@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Кухня Хозяйки</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f7f2ec;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    .hero {
+      display: flex;
+      gap: 10px;
+      padding: 10px;
+      background: #f0e0d0;
+      border-bottom: 1px solid #e0cbb5;
+      align-items: center;
+    }
+    .hero-photo {
+      width: 90px;
+      height: 90px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid #e0cbb5;
+      flex-shrink: 0;
+    }
+    .hero-text-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .hero-text-sub {
+      font-size: 13px;
+      line-height: 1.3;
+      color: #5b4634;
+    }
+
+    .header {
+      padding: 8px 16px;
+      background: #f7ecdf;
+      border-bottom: 1px solid #e0cbb5;
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    .chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 8px 6px;
+      display: flex;
+      flex-direction: column;
+      background: #f7f2ec;
+    }
+
+    .msg {
+      margin-bottom: 8px;
+      max-width: 85%;
+      font-size: 15px;
+      line-height: 1.35;
+      white-space: pre-line;
+    }
+
+    .msg.hostess {
+      align-self: flex-start;
+      display: flex;
+      gap: 6px;
+    }
+    .msg.hostess-bubble {
+      background: #fff;
+      border: 1px solid #e5d4c4;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .hostess-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid #e0cbb5;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: #dfefff;
+      border: 1px solid #c0d8ff;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .msg.hostess-photo-wrapper {
+      align-self: flex-start;
+    }
+    .msg.hostess-photo-wrapper .hostess-bubble {
+      padding: 0;
+      border: none;
+      background: transparent;
+    }
+
+    .recipe-photo {
+      max-width: 100%;
+      border-radius: 10px;
+      margin-bottom: 4px;
+      border: 1px solid #e0cbb5;
+      display: block;
+    }
+
+    .quick-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 0 8px 8px;
+      background: #f7f2ec;
+    }
+    .quick-buttons button {
+      border: none;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 13px;
+      background: #fff;
+      border: 1px solid #e0cbb5;
+    }
+
+    .panel {
+      padding: 8px;
+      border-top: 1px solid #e0cbb5;
+      background: #f0e6da;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .panel label {
+      font-size: 13px;
+    }
+    .panel input[type="text"],
+    .panel textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid #cbb8a3;
+      font-size: 14px;
+    }
+    .panel textarea {
+      min-height: 60px;
+      resize: vertical;
+    }
+    .panel-buttons {
+      display: flex;
+      gap: 6px;
+    }
+    .panel-buttons button {
+      flex: 1;
+      padding: 8px;
+      border-radius: 8px;
+      border: none;
+      font-size: 14px;
+    }
+    .btn-save {
+      background: #e08a5c;
+      color: #fff;
+    }
+    .btn-cancel {
+      background: #fff;
+      border: 1px solid #cbb8a3;
+    }
+
+    .input-area {
+      padding: 8px;
+      border-top: 1px solid #e0cbb5;
+      background: #f7f2ec;
+      display: flex;
+      gap: 6px;
+    }
+    .input-area input {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #cbb8a3;
+      font-size: 15px;
+    }
+    .input-area button {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: none;
+      background: #e08a5c;
+      color: #fff;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <!-- ОБЛОЖКА С ФОТО ХОЗЯЙКИ -->
+  <div class="hero">
+    <img src="images/hostess.jpg" class="hero-photo" alt="Кухня Хозяйки">
+    <div>
+      <div class="hero-text-title">Кухня Хозяйки</div>
+      <div class="hero-text-sub">
+        Что есть — из того и готовим с любовью. Напиши, что есть в холодильнике — я подскажу, что приготовить.
+      </div>
+    </div>
+  </div>
+
+  <div class="header">Твой домашний помощник по ужинам</div>
+
+  <div id="chat" class="chat"></div>
+  <div id="quick" class="quick-buttons"></div>
+
+  <!-- ПАНЕЛЬ ДОБАВЛЕНИЯ ЛИЧНОГО РЕЦЕПТА -->
+  <div id="addPanel" class="panel">
+    <label>Название рецепта:</label>
+    <input id="rName" type="text" placeholder="Например: Курица в сметане" />
+    <label>Ингредиенты (через запятую):</label>
+    <input id="rIngredients" type="text" placeholder="курица, сметана, лук" />
+    <label>Шаги (через точку):</label>
+    <textarea id="rSteps" placeholder="Обжарить курицу. Добавить лук. Добавить сметану. Тушить 20 минут."></textarea>
+    <label>Фото готового блюда:</label>
+    <input id="rPhoto" type="file" accept="image/*" />
+    <div class="panel-buttons">
+      <button class="btn-save" id="saveRecipeBtn">Сохранить</button>
+      <button class="btn-cancel" id="cancelRecipeBtn">Отмена</button>
+    </div>
+  </div>
+
+  <div class="input-area">
+    <input id="input" type="text" placeholder="Напиши ей что-нибудь..." />
+    <button id="send">Отправить</button>
+  </div>
+
+  <script>
+    var chat = document.getElementById('chat');
+    var input = document.getElementById('input');
+    var sendBtn = document.getElementById('send');
+    var quick = document.getElementById('quick');
+
+    var addPanel = document.getElementById('addPanel');
+    var rName = document.getElementById('rName');
+    var rIngredients = document.getElementById('rIngredients');
+    var rSteps = document.getElementById('rSteps');
+    var rPhoto = document.getElementById('rPhoto');
+    var saveRecipeBtn = document.getElementById('saveRecipeBtn');
+    var cancelRecipeBtn = document.getElementById('cancelRecipeBtn');
+
+    var state = 'start'; // start -> sweet_or_salty -> fridge -> finish -> add_recipe
+    var pendingPhotoData = null;
+
+    var customRecipes = [];
+    try {
+      customRecipes = JSON.parse(localStorage.getItem('customRecipes') || '[]');
+    } catch (e) {
+      customRecipes = [];
+    }
+
+    function saveCustomRecipe(recipe) {
+      customRecipes.push(recipe);
+      localStorage.setItem('customRecipes', JSON.stringify(customRecipes));
+    }
+
+    function addMsg(text, from) {
+      if (from === 'hostess') {
+        var wrapper = document.createElement('div');
+        wrapper.className = 'msg hostess';
+
+        var avatar = document.createElement('img');
+        avatar.src = 'images/hostess.jpg';
+        avatar.className = 'hostess-avatar';
+        avatar.alt = 'Хозяйка';
+
+        var bubble = document.createElement('div');
+        bubble.className = 'hostess-bubble';
+        bubble.textContent = text;
+
+        wrapper.appendChild(avatar);
+        wrapper.appendChild(bubble);
+        chat.appendChild(wrapper);
+      } else if (from === 'user') {
+        var div = document.createElement('div');
+        div.className = 'msg user';
+        div.textContent = text;
+        chat.appendChild(div);
+      }
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    function addPhoto(src) {
+      var wrapper = document.createElement('div');
+      wrapper.className = 'msg hostess hostess-photo-wrapper';
+
+      var avatar = document.createElement('img');
+      avatar.src = 'images/hostess.jpg';
+      avatar.className = 'hostess-avatar';
+      avatar.alt = 'Хозяйка';
+
+      var bubble = document.createElement('div');
+      bubble.className = 'hostess-bubble';
+
+      var img = document.createElement('img');
+      img.src = src;
+      img.className = 'recipe-photo';
+      img.alt = 'Фото блюда';
+
+      bubble.appendChild(img);
+      wrapper.appendChild(avatar);
+      wrapper.appendChild(bubble);
+      chat.appendChild(wrapper);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    function setQuickButtons(buttons) {
+      quick.innerHTML = '';
+      for (var i = 0; i < buttons.length; i++) {
+        (function (b) {
+          var btn = document.createElement('button');
+          btn.textContent = b.label;
+          btn.onclick = function () {
+            handleUserInput(b.value || b.label);
+          };
+          quick.appendChild(btn);
+        })(buttons[i]);
+      }
+    }
+
+    // Базовые рецепты Хозяйки
+    function getBaseRecipe(ingredients) {
+      ingredients = ingredients.toLowerCase();
+
+      if (ingredients.indexOf('куриц') !== -1 && ingredients.indexOf('рис') !== -1) {
+        return {
+          name: 'Тёплая курочка, как для любимого',
+          photo: null,
+          steps: [
+            'Курицу обжарь до румяности.',
+            'Добавь помидоры, соль, перец.',
+            'Рис отвари отдельно.',
+            'Смешай всё и дай минутку настояться.'
+          ]
+        };
+      }
+
+      if (ingredients.indexOf('яйц') !== -1 || ingredients.indexOf('сыр') !== -1) {
+        return {
+          name: 'Омлет, который всегда спасает',
+          photo: null,
+          steps: [
+            'Взбей 2–3 яйца.',
+            'Щепотка соли.',
+            'На сковородку.',
+            'Сверху сыр и крышку на 2 минуты.'
+          ]
+        };
+      }
+
+      if (ingredients.indexOf('макарон') !== -1) {
+        return {
+          name: 'Быстро и вкусно, без заморочек',
+          photo: null,
+          steps: [
+            'Отвари макароны.',
+            'Добавь кусочек масла.',
+            'Посыпь сыром.',
+            'Перемешай — и готово.'
+          ]
+        };
+      }
+
+      if (ingredients.indexOf('картош') !== -1 || ingredients.indexOf('фарш') !== -1) {
+        return {
+          name: 'Домашняя запеканка, как у мамы',
+          photo: null,
+          steps: [
+            'Картошку нарежь тонко.',
+            'Фарш обжарь с луком.',
+            'В форму: картошка → фарш → картошка.',
+            'Сверху сметану или сыр. 25 минут.'
+          ]
+        };
+      }
+
+      return {
+        name: 'Простой домашний ужин',
+        photo: null,
+        steps: [
+          'Возьми основной продукт.',
+          'Обжарь до золотистого.',
+          'Добавь овощи.',
+          'Соль, перец — и готово.'
+        ]
+      };
+    }
+
+    // Поиск среди личных рецептов
+    function getRecipe(ingredients) {
+      var ing = ingredients.toLowerCase();
+      var words = ing.split(/[\s,]+/);
+
+      var bestMatch = null;
+      var bestScore = 0;
+
+      for (var i = 0; i < customRecipes.length; i++) {
+        var r = customRecipes[i];
+        var ingr = (r.ingredients || '').toLowerCase();
+        var score = 0;
+        for (var j = 0; j < words.length; j++) {
+          if (!words[j]) continue;
+          if (ingr.indexOf(words[j]) !== -1) score++;
+        }
+        if (score > bestScore && score >= 2) {
+          bestScore = score;
+          bestMatch = r;
+        }
+      }
+
+      if (bestMatch) {
+        return {
+          name: bestMatch.name,
+          photo: bestMatch.photo || null,
+          steps: bestMatch.steps || []
+        };
+      }
+
+      return getBaseRecipe(ingredients);
+    }
+
+    function showAddPanel() {
+      addPanel.style.display = 'flex';
+      rName.value = '';
+      rIngredients.value = '';
+      rSteps.value = '';
+      rPhoto.value = '';
+      pendingPhotoData = null;
+    }
+
+    function hideAddPanel() {
+      addPanel.style.display = 'none';
+      pendingPhotoData = null;
+    }
+
+    rPhoto.onchange = function () {
+      var file = rPhoto.files[0];
+      if (!file) {
+        pendingPhotoData = null;
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        pendingPhotoData = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    saveRecipeBtn.onclick = function () {
+      var name = rName.value.trim();
+      var ingredients = rIngredients.value.trim();
+      var stepsText = rSteps.value.trim();
+
+      if (!name || !ingredients || !stepsText) {
+        addMsg('Мне нужно название, ингредиенты и шаги. Заполни всё, пожалуйста ❤️', 'hostess');
+        return;
+      }
+
+      var stepsArr = stepsText.split('.').map(function (s) {
+        return s.trim();
+      }).filter(function (s) { return s; });
+
+      var recipe = {
+        name: name,
+        ingredients: ingredients,
+        steps: stepsArr,
+        photo: pendingPhotoData || null
+      };
+
+      saveCustomRecipe(recipe);
+      hideAddPanel();
+
+      addMsg('Записала твой рецепт ❤️ Теперь я могу готовить и по нему.', 'hostess');
+      state = 'finish';
+      setQuickButtons([
+        { label: 'Спасибо, Хозяйка', value: 'спасибо' }
+      ]);
+    };
+
+    cancelRecipeBtn.onclick = function () {
+      hideAddPanel();
+      state = 'finish';
+      addMsg('Ладно, в другой раз запишем твой рецепт.', 'hostess');
+      setQuickButtons([
+        { label: 'Спасибо, Хозяйка', value: 'спасибо' }
+      ]);
+    };
+
+    function hostessReply(userText) {
+      userText = (userText || '').toLowerCase();
+
+      if (state === 'start') {
+        state = 'sweet_or_salty';
+        addMsg('О, ты пришёл 😊\nЯ как раз думала, что сегодня кому-то нужен вкусный вечер.', 'hostess');
+        addMsg('Ты сейчас больше про сладкое или про сытное?', 'hostess');
+        setQuickButtons([
+          { label: 'Сладкое', value: 'сладкое' },
+          { label: 'Сытное', value: 'сытное' },
+          { label: 'Добавить свой рецепт', value: 'добавить рецепт' }
+        ]);
+        return;
+      }
+
+      if (userText.indexOf('добавить рецепт') !== -1 && state !== 'add_recipe') {
+        state = 'add_recipe';
+        addMsg('Хорошо. Давай запишем твой рецепт.\nСначала заполни форму ниже и добавь фото блюда.', 'hostess');
+        setQuickButtons([]);
+        showAddPanel();
+        return;
+      }
+
+      if (state === 'sweet_or_salty') {
+        state = 'fridge';
+        if (userText.indexOf('слад') !== -1) {
+          addMsg('Сладенького захотелось, понимаю 😏', 'hostess');
+        } else if (userText.indexOf('сыт') !== -1) {
+          addMsg('Хочется по‑серьёзному поесть, люблю такой настрой.', 'hostess');
+        } else {
+          addMsg('Хорошо, давай просто что‑то вкусное сделаем.', 'hostess');
+        }
+        addMsg('Скажи пару продуктов, которые у тебя есть. Например: курица, рис, помидоры.', 'hostess');
+        setQuickButtons([
+          { label: 'Курица, рис, помидоры', value: 'курица рис помидоры' },
+          { label: 'Яйца, сыр, хлеб', value: 'яйца сыр хлеб' },
+          { label: 'Добавить свой рецепт', value: 'добавить рецепт' }
+        ]);
+        return;
+      }
+
+      if (state === 'fridge') {
+        state = 'finish';
+
+        var recipe = getRecipe(userText);
+
+        addMsg('Угу, вижу картину…', 'hostess');
+        addMsg('Тут секрет простой — не спеши, дай вкусу родиться.', 'hostess');
+
+        if (recipe.photo) {
+          addPhoto(recipe.photo);
+        }
+
+        addMsg('Я бы приготовила: ' + recipe.name, 'hostess');
+
+        for (var i = 0; i < recipe.steps.length; i++) {
+          addMsg((i + 1) + '. ' + recipe.steps[i], 'hostess');
+        }
+
+        addMsg('Если приготовишь — напиши мне, я хочу знать, как у тебя получилось ❤️', 'hostess');
+
+        setQuickButtons([
+          { label: 'Спасибо, Хозяйка', value: 'спасибо' },
+          { label: 'Хочу ещё вариант', value: 'ещё вариант' },
+          { label: 'Добавить свой рецепт', value: 'добавить рецепт' }
+        ]);
+        return;
+      }
+
+      if (state === 'finish') {
+        if (userText.indexOf('ещё') !== -1) {
+          state = 'fridge';
+          addMsg('Давай ещё раз. Напиши, что у тебя есть из продуктов.', 'hostess');
+          setQuickButtons([
+            { label: 'Курица, рис, помидоры', value: 'курица рис помидоры' },
+            { label: 'Яйца, сыр, хлеб', value: 'яйца сыр хлеб' },
+            { label: 'Добавить свой рецепт', value: 'добавить рецепт' }
+          ]);
+          return;
+        }
+        if (userText.indexOf('спасиб') !== -1) {
+          addMsg('Не забывай — вкусная еда это тоже любовь.', 'hostess');
+          setQuickButtons([
+            { label: 'Добавить свой рецепт', value: 'добавить рецепт' }
+          ]);
+          return;
+        }
+        addMsg('Хочешь, в следующий раз покажу способ за 10 минут?', 'hostess');
+        setQuickButtons([
+          { label: 'Добавить свой рецепт', value: 'добавить рецепт' }
+        ]);
+        return;
+      }
+
+      if (state === 'add_recipe') {
+        addMsg('Сначала заполни форму ниже и нажми “Сохранить”.', 'hostess');
+        return;
+      }
+    }
+
+    function handleUserInput(text) {
+      text = (text || '').trim();
+      if (!text) return;
+      addMsg(text, 'user');
+      hostessReply(text);
+      input.value = '';
+      input.focus();
+    }
+
+    sendBtn.onclick = function () {
+      handleUserInput(input.value);
+    };
+    input.onkeydown = function (e) {
+      if (e.key === 'Enter') handleUserInput(input.value);
+    };
+
+    // стартовое сообщение
+    hostessReply('');
+  </script>
+</body>
+</html>
